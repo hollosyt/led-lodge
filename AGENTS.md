@@ -39,3 +39,7 @@ LED Lodge is a browser-only Three.js design tool built with React, TypeScript an
 - Keep expensive geometry and routing outside the animation loop. Dispose replaced Three.js resources. Compute bridge deformations from the original frame so repeated edits do not accumulate.
 - Keep the two wiring models separate. The shell and lattice use adjustable WS2811 bullet leads. The Fibonacci sphere uses the string dimensions in `src/hardware.ts`. Bridge blending is a visual preview with overlapping meshes. It does not establish a printable solid or fitted glue joint.
 - Normal builds use `src/firmware/effects.wasm` and `src/firmware/registry.json` as checked in. For engine updates, review `firmware/build.py` and `THIRD_PARTY_NOTICES.md`. Rebuild with Python, Node and Zig 0.14.1, preserve upstream IDs and verify the catalog tests.
+
+## Publishing
+
+Pull requests run tests and a production build in `.github/workflows/site.yml`. Pushing to `main` publishes the successful standalone build as `index.html` in the separate public [Pages repository](https://github.com/hollosyt/led-lodge-site). The publish job uses the repository-scoped deploy key stored as `LED_LODGE_SITE_KEY`. Only the bundled HTML and `.nojekyll` belong in that repository. Anything embedded in the HTML is public. Make changes in this source repository and verify [the live app](https://hollosyt.github.io/led-lodge-site/) after deployment.

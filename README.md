@@ -1,5 +1,7 @@
 # LED Lodge
 
+[Open the live app](https://hollosyt.github.io/led-lodge-site/) · [Build and deployment status](https://github.com/hollosyt/led-lodge/actions/workflows/site.yml)
+
 A Three.js workbench for prototyping a botanical or Fibonacci LED sphere, two illuminated lattices and adjustable bridges between them. Everything runs in the browser.
 
 See [AGENTS.md](AGENTS.md) for the code map, setup instructions and checks for contributing changes.
