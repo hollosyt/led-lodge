@@ -42,4 +42,4 @@ LED Lodge is a browser-only Three.js design tool built with React, TypeScript an
 
 ## Publishing
 
-Pull requests run tests and a production build in `.github/workflows/site.yml`. Pushing to `main` publishes the successful standalone build as `index.html` in the separate public [Pages repository](https://github.com/hollosyt/led-lodge-site). The publish job uses the repository-scoped deploy key stored as `LED_LODGE_SITE_KEY`. Only the bundled HTML and `.nojekyll` belong in that repository. Anything embedded in the HTML is public. Make changes in this source repository and verify [the live app](https://hollosyt.github.io/led-lodge-site/) after deployment.
+[The live app](https://hollosyt.github.io/led-lodge/) is served by GitHub Pages from this repository. Pull requests run tests and a production build in `.github/workflows/site.yml`. After those checks pass on `main`, the workflow packages `dist/LED-Lodge.html` as the site's `index.html` and deploys it using GitHub’s built-in Pages permissions. No generated files need to be committed. Check the [workflow run](https://github.com/hollosyt/led-lodge/actions/workflows/site.yml) and try the live app after deployment.
