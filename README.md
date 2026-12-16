@@ -2,6 +2,8 @@
 
 A Three.js workbench for prototyping a botanical or Fibonacci LED sphere, two illuminated lattices and adjustable bridges between them. Everything runs in the browser.
 
+See [AGENTS.md](AGENTS.md) for the code map, setup instructions and checks for contributing changes.
+
 Open `dist/LED-Lodge.html` in a WebGL-capable browser for the self-contained prototype. To rebuild, run `npm ci` and `npm run dev` with Node 22.19 or newer. Run `npm test` for geometry, routing, presets and effect checks. Run `npm run build` to create a static site in `dist/`.
 
 Use **Lights** in the viewport toolbar to hide LEDs, glow, cables and ties across all visible layers. The button leaves placement, wiring and WLED settings intact. Wiring temporarily shows the electronics. Return to a geometry tab to resume the shells-only view.
