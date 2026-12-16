@@ -54,7 +54,7 @@ export default function SavedDesigns<T extends object>({
       </form>
       {error && (
         <p className="warning" role="alert">
-          Couldn’t update browser storage. Export the layout to keep this
+          Couldn’t update browser storage. Export project settings to keep this
           design.
         </p>
       )}

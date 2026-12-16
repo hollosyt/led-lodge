@@ -2055,3 +2055,83 @@ h2 {
     display: none;
   }
 }
+
+.import-button {
+  height: 34px;
+  border: 1px solid #3b3e51;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-weight: 570;
+}
+.import-button:hover,
+.project-actions button:first-child:hover {
+  background: #282b39;
+}
+.project-option {
+  background: #242039;
+  border-color: #615587;
+}
+.modal .project-file,
+.toast span {
+  overflow-wrap: anywhere;
+}
+.project-summary {
+  margin: 0 0 18px;
+  padding: 0 15px;
+  background: #10121a;
+  border-radius: 10px;
+}
+.project-summary div {
+  display: grid;
+  grid-template-columns: 27% 1fr;
+  padding: 11px 0;
+  align-items: center;
+}
+.project-summary div + div {
+  border-top: 1px solid var(--line);
+}
+.project-summary dt,
+.project-backup {
+  color: var(--accent);
+}
+.project-summary dd {
+  margin: 0;
+}
+.project-summary small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.project-backup:hover {
+  text-decoration: underline;
+}
+.project-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+.project-actions button {
+  margin: 0;
+  border-radius: 8px;
+}
+.project-actions button:first-child {
+  padding: 0 18px;
+}
+@media (max-width: 560px) {
+  .app-header h1,
+  .header-divider {
+    display: none;
+  }
+  .import-button {
+    height: 31px;
+    font-size: 12px;
+    padding: 0 8px;
+    gap: 5px;
+  }
+}
+@media (max-width: 355px) {
+  .import-button svg,
+  .export-button svg {
+    display: none;
+  }
+}

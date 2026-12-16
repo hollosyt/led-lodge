@@ -1,15 +1,13 @@
-import { bridgeDefault, planBridges, type BridgePreview } from "./bridges";
+import { planBridges, type BridgePreview } from "./bridges";
 import {
-  bloomDiameterDefault,
-  bloomDefault,
-  outerDefault,
-  finishDefault,
-  middleShapeDefault,
-  middleFinishDefault,
-  sphereDefault,
-  shellDefault,
-  middleDefault,
-} from "./defaults";
+  initialProject,
+  layerHeights,
+  parseProject,
+  projectFormat,
+  serializeProject,
+  type Project,
+} from "./project";
+import ProjectPreview from "./ProjectPreview";
 import BotanicalPanel, { FitWarning } from "./BotanicalPanel";
 import { anchors, linerRadius } from "./botanical";
 import { useFrame, frameLayout } from "./useFrame";
@@ -40,6 +38,7 @@ import {
   CircleHelp,
   Code2,
   Expand,
+  FileJson,
   Grid2X2,
   Flower2,
   Layers3,
@@ -140,61 +139,69 @@ function useLighting(initial: EffectSettings, preset: string) {
     setActivePreset,
     setMedia,
     image: media?.name === settings.name ? media?.image : undefined,
-    reset() {
-      setSettings(initial);
-      setActivePreset(preset);
+    restore(value: EffectSettings) {
+      setSettings(value);
+      setActivePreset(value === initial ? preset : "");
       setMedia(undefined);
     },
   };
 }
 
+const {
+  sphere: startSphere,
+  lattice: startLattice,
+  shell: startShell,
+  view: startView,
+} = initialProject;
+const startClassic = startSphere.fibonacci;
 export default function App() {
   const [resetId, setResetId] = useState(0);
-  const [outerShape, setOuterShape] = useState(outerDefault);
-  const [finish, setFinish] = useState(finishDefault);
-  const [outer, setOuter] = useState(true);
-  const [solo, setSolo] = useState<Layer | null>(null);
-  const [middleShape, setMiddleShape] = useState(middleShapeDefault);
-  const [middleFinish, setMiddleFinish] = useState(middleFinishDefault);
-  const [bridgeSettings, setBridgeSettings] = useState(bridgeDefault);
+  const [outerShape, setOuterShape] = useState(startShell.shape);
+  const [finish, setFinish] = useState(startShell.finish);
+  const [outer, setOuter] = useState(startShell.visible);
+  const [solo, setSolo] = useState(startView.solo);
+  const [middleShape, setMiddleShape] = useState(startLattice.shape);
+  const [middleFinish, setMiddleFinish] = useState(startLattice.finish);
+  const [bridgeSettings, setBridgeSettings] = useState(startLattice.bridges);
   const [bridgeView, setBridgeView] = useState<BridgePreview>(false);
-  const [showMiddle, setShowMiddle] = useState(true);
-  const [filament, setFilament] = useState<"white" | "black">("black");
-  const [layerHeight, setLayerHeight] = useState(0.2);
+  const [showMiddle, setShowMiddle] = useState(startLattice.visible);
+  const [filament, setFilament] = useState(startClassic.filament);
+  const [layerHeight, setLayerHeight] = useState(startClassic.layerHeight);
   const [inspect, setInspect] = useState(false);
-  const [botanical, setBotanical] = useState(true);
-  const [bloom, setBloom] = useState(bloomDefault);
-  const [bloomDiameter, setBloomDiameter] =
-    useState<number>(bloomDiameterDefault);
-  const [bloomWiring, setBloomWiring] = useState<RouteId>("short");
-  const [classicDiameter, setDiameter] = useState(400),
-    [classicCount, setCount] = useState(600),
-    [spacing, setSpacing] = useState(31),
-    [mode, setMode] = useState<"count" | "spacing">("count");
+  const [botanical, setBotanical] = useState(startSphere.type === "botanical");
+  const [bloom, setBloom] = useState(startSphere.botanical.bloom);
+  const [bloomDiameter, setBloomDiameter] = useState<number>(
+    startSphere.botanical.diameter,
+  );
+  const [bloomWiring, setBloomWiring] = useState(startSphere.botanical.wiring);
+  const [classicDiameter, setDiameter] = useState(startClassic.diameter),
+    [classicCount, setCount] = useState(startClassic.count),
+    [spacing, setSpacing] = useState(startClassic.spacing),
+    [mode, setMode] = useState(startClassic.mode);
   const ledSize = STRING.bodyWidth,
     protrusion = STRING.exposure;
-  const [classicWiring, setClassicWiring] = useState<RouteId>("short");
+  const [classicWiring, setClassicWiring] = useState(startClassic.wiring);
   const diameter = botanical ? bloomDiameter : classicDiameter;
   const coreDiameter = botanical ? (diameter * bloom.depth) / 100 : diameter;
   const count = botanical ? bloom.count : classicCount;
   const wiring = botanical ? bloomWiring : classicWiring;
   const setWiring = botanical ? setBloomWiring : setClassicWiring;
   const [fitNote, setFitNote] = useState("");
-  const [showSlack, setShowSlack] = useState(false);
-  const sphereLight = useLighting(sphereDefault, "polar");
-  const shellLight = useLighting(shellDefault, "");
-  const middleLight = useLighting(middleDefault, "");
-  const [layer, setLayer] = useState<Layer>("lattice");
+  const [showSlack, setShowSlack] = useState(startView.showSlack);
+  const sphereLight = useLighting(startSphere.lighting, "polar");
+  const shellLight = useLighting(startShell.lighting, "");
+  const middleLight = useLighting(startLattice.lighting, "");
+  const [layer, setLayer] = useState(startView.layer);
   const isMiddle = layer === "lattice";
   const isShell = layer === "shell";
   const { settings, setSettings, activePreset, setActivePreset, setMedia } =
     isShell ? shellLight : isMiddle ? middleLight : sphereLight;
-  const [playing, setPlaying] = useState(true),
-    [rotate, setRotate] = useState(true),
+  const [playing, setPlaying] = useState(startView.playing),
+    [rotate, setRotate] = useState(startView.rotate),
     [wire, setWire] = useState(false),
-    [shell, setShell] = useState(true),
-    [lights, setLights] = useState(true),
-    [grid, setGrid] = useState(true),
+    [shell, setShell] = useState(startSphere.surface),
+    [lights, setLights] = useState(startView.lights),
+    [grid, setGrid] = useState(startView.grid),
     [home, setHome] = useState(0);
   const outerFrame = useFrame(outerShape, finish, diameter);
   const middleFrame = useFrame(middleShape, middleFinish, diameter, outerFrame);
@@ -221,11 +228,18 @@ export default function App() {
     setBridgeView(false);
   }, [tab]);
   const [saved, setSaved] = useState<Preset[]>(loadSaved),
-    [modal, setModal] = useState<"save" | "export" | "about" | null>(null),
+    [modal, setModal] = useState<
+      | "save"
+      | "export"
+      | "about"
+      | { filename: string; project: Project }
+      | null
+    >(null),
     [presetName, setPresetName] = useState("My sphere preset"),
     [message, setMessage] = useState(""),
     [sceneError, setSceneError] = useState("");
-  const fileInput = useRef<HTMLInputElement>(null),
+  const projectInput = useRef<HTMLInputElement>(null),
+    fileInput = useRef<HTMLInputElement>(null),
     viewport = useRef<HTMLDivElement>(null);
   const actualCount = count;
   const selectedCount =
@@ -410,6 +424,48 @@ export default function App() {
     return () => window.removeEventListener("keydown", key);
   }, []);
   const allPresets = [...STARTER_PRESETS, ...saved];
+  const exportProject = () => {
+    const project: Project = {
+      sphere: {
+        type: botanical ? "botanical" : "fibonacci",
+        surface: shell,
+        botanical: { diameter: bloomDiameter, wiring: bloomWiring, bloom },
+        fibonacci: {
+          diameter: classicDiameter,
+          count: classicCount,
+          mode,
+          spacing,
+          wiring: classicWiring,
+          filament,
+          layerHeight,
+        },
+        lighting: sphereLight.settings,
+      },
+      lattice: {
+        visible: showMiddle,
+        shape: middleShape,
+        finish: middleFinish,
+        bridges: bridgeSettings,
+        lighting: middleLight.settings,
+      },
+      shell: {
+        visible: outer,
+        shape: outerShape,
+        finish,
+        lighting: shellLight.settings,
+      },
+      view: { layer, solo, lights, grid, playing, rotate, showSlack },
+    };
+    const stamp = new Date().toISOString().slice(0, 19).replaceAll(":", "-");
+    download(
+      "led-lodge-settings-" + stamp + ".json",
+      serializeProject(project),
+    );
+    if (modal === "export") setModal(null);
+    setMessage(
+      "Project settings exported. Share the JSON file to open this design in LED Lodge.",
+    );
+  };
   const exportPresets = () => {
     const presets = Object.fromEntries(
       allPresets.map((p, i) => [
@@ -531,10 +587,21 @@ export default function App() {
     );
     setMessage("Sphere, lattice and outer shell exported.");
   };
-  const importFile = async (file: File) => {
+  const importFile = async (file: File, kind: "project" | "presets") => {
     try {
+      if (kind === "project" && file.size > 1024 * 1024)
+        throw new Error(
+          "Choose a project settings JSON file under 1 MB. Sphere layouts contain coordinates and cannot be loaded here.",
+        );
+      const data = JSON.parse(await file.text());
+      if (kind === "project" || data?.format === projectFormat) {
+        const project = parseProject(data);
+        setMessage("");
+        setModal({ filename: file.name, project });
+        return;
+      }
       const skipped: string[] = [];
-      const presets = parsePresets(JSON.parse(await file.text()), skipped);
+      const presets = parsePresets(data, skipped);
       if (presets.length + allPresets.length > 250)
         throw new Error("Too many presets. The WLED file limit is 250.");
       setSaved((prev) => [...prev, ...presets]);
@@ -547,7 +614,11 @@ export default function App() {
       );
     } catch (e) {
       setMessage(
-        e instanceof Error ? e.message : "Could not import this file.",
+        e instanceof SyntaxError
+          ? "This file isn’t valid JSON. Your design is unchanged."
+          : e instanceof Error
+            ? e.message
+            : "Could not import this file.",
       );
     }
   };
@@ -622,41 +693,45 @@ export default function App() {
       }),
     );
   };
-  const reset = () => {
-    setResetId((id) => id + 1);
-    setOuterShape(outerDefault);
-    setFinish(finishDefault);
-    setOuter(true);
-    setSolo(null);
-    setTab("lattice");
-    setBotanical(true);
-    setBloom(bloomDefault);
-    setBloomDiameter(bloomDiameterDefault);
-    setBloomWiring("short");
-    setMiddleShape(middleShapeDefault);
-    setBridgeSettings(bridgeDefault);
+  const applyProject = ({ sphere, lattice, shell, view }: Project) => {
+    const { botanical, fibonacci } = sphere;
+    setBotanical(sphere.type === "botanical");
+    setShell(sphere.surface);
+    setBloom(botanical.bloom);
+    setBloomDiameter(botanical.diameter);
+    setBloomWiring(botanical.wiring);
+    setMode(fibonacci.mode);
+    setSpacing(fibonacci.spacing);
+    setCount(fibonacci.count);
+    setDiameter(fibonacci.diameter);
+    setFilament(fibonacci.filament);
+    setLayerHeight(fibonacci.layerHeight);
+    setClassicWiring(fibonacci.wiring);
+    setOuterShape(shell.shape);
+    setFinish(shell.finish);
+    setOuter(shell.visible);
+    setMiddleShape(lattice.shape);
+    setMiddleFinish(lattice.finish);
+    setBridgeSettings(lattice.bridges);
+    setShowMiddle(lattice.visible);
+    sphereLight.restore(sphere.lighting);
+    shellLight.restore(shell.lighting);
+    middleLight.restore(lattice.lighting);
+    setSolo(view.solo);
+    setLayer(view.layer);
+    setShowSlack(view.showSlack);
+    setGrid(view.grid);
+    setLights(view.lights);
+    setRotate(view.rotate);
+    setPlaying(view.playing);
+    // Start in the assembly view even if the sender was inspecting a joint.
+    setTab(view.layer === "sphere" ? "geometry" : view.layer);
+    setLibrary("effects");
     setBridgeView(false);
-    setMiddleFinish(middleFinishDefault);
-    setShowMiddle(true);
-    setMode("count");
-    setCount(600);
-    setDiameter(400);
-    setFilament("black");
-    setLayerHeight(0.2);
     setInspect(false);
-    setFitNote("");
-    setShowSlack(false);
-    sphereLight.reset();
-    shellLight.reset();
-    middleLight.reset();
-    setLayer("lattice");
-    setClassicWiring("short");
-    setGrid(true);
-    setLights(true);
-    setShell(true);
     setWire(false);
-    setRotate(true);
-    setPlaying(true);
+    setFitNote("");
+    setResetId((id) => id + 1);
     setHome((v) => v + 1);
   };
   return (
@@ -676,6 +751,26 @@ export default function App() {
           >
             <CircleHelp size={19} />
           </button>
+          <button
+            className="import-button"
+            aria-label="Import project settings"
+            title="Import project settings"
+            onClick={() => projectInput.current?.click()}
+          >
+            <ArrowUpFromLine size={16} /> Import
+          </button>
+          <input
+            ref={projectInput}
+            hidden
+            type="file"
+            accept=".json,application/json"
+            aria-label="Project settings file"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void importFile(f, "project");
+              e.target.value = "";
+            }}
+          />
           <button className="export-button" onClick={() => setModal("export")}>
             <ArrowDownToLine size={16} /> Export <ChevronRight size={14} />
           </button>
@@ -690,7 +785,7 @@ export default function App() {
               className="icon-button"
               title="Reset configuration"
               aria-label="Reset configuration"
-              onClick={reset}
+              onClick={() => applyProject(initialProject)}
             >
               <RotateCcw size={16} />
             </button>
@@ -884,7 +979,7 @@ export default function App() {
                       value={layerHeight}
                       onChange={(e) => setLayerHeight(Number(e.target.value))}
                     >
-                      {[0.12, 0.16, 0.2, 0.24, 0.28, 0.32].map((h) => (
+                      {layerHeights.map((h) => (
                         <option key={h} value={h}>
                           {h.toFixed(2)} mm · {(h / 25.4).toFixed(4)} in
                         </option>
@@ -1809,7 +1904,7 @@ export default function App() {
                   hidden
                   onChange={(e) => {
                     const f = e.target.files?.[0];
-                    if (f) void importFile(f);
+                    if (f) void importFile(f, "presets");
                     e.target.value = "";
                   }}
                 />
@@ -1952,7 +2047,18 @@ export default function App() {
             >
               <X size={19} />
             </button>
-            {modal === "save" ? (
+            {typeof modal === "object" ? (
+              <ProjectPreview
+                {...modal}
+                backup={exportProject}
+                cancel={() => setModal(null)}
+                apply={() => {
+                  applyProject(modal.project);
+                  setModal(null);
+                  setMessage("Project settings loaded from " + modal.filename);
+                }}
+              />
+            ) : modal === "save" ? (
               <>
                 <span className="modal-symbol">
                   <Layers3 size={25} />
@@ -1989,10 +2095,28 @@ export default function App() {
                   <ArrowUpRight size={25} />
                 </span>
                 <h2 id="modal-title">Export project</h2>
-                <p>
-                  Choose a layer for WLED presets or export the full design.
-                </p>
-                {layerPicker("Export layer")}
+                <button
+                  className="export-option project-option"
+                  onClick={exportProject}
+                >
+                  <FileJson size={23} />
+                  <span>
+                    <strong>Project settings</strong>
+                    <small>
+                      Share an editable JSON file with all three layers, wiring
+                      and effects. Open it with Import.
+                    </small>
+                  </span>
+                  <ArrowDownToLine size={17} />
+                </button>
+                {[sphereLight, shellLight, middleLight].some(
+                  (l) => l.settings.fx === 53,
+                ) && (
+                  <p className="hint">
+                    Image effects save the filename only. Share the image
+                    separately.
+                  </p>
+                )}
                 <button className="export-option" onClick={exportLayout}>
                   <Box size={23} />
                   <span>
@@ -2003,6 +2127,8 @@ export default function App() {
                   </span>
                   <ArrowDownToLine size={17} />
                 </button>
+                <h3>WLED presets</h3>
+                {layerPicker("Export layer")}
                 <button
                   className="export-option"
                   disabled={!selectedCount}

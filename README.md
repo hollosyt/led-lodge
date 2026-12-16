@@ -6,6 +6,16 @@ Open `dist/LED-Lodge.html` in a WebGL-capable browser for the self-contained pro
 
 Use **Lights** in the viewport toolbar to hide LEDs, glow, cables and ties across all visible layers. The button leaves placement, wiring and WLED settings intact. Wiring temporarily shows the electronics. Return to a geometry tab to resume the shells-only view.
 
+## Share an editable design
+
+1. Choose **Export → Project settings**. Send the downloaded `led-lodge-settings-….json` to someone with LED Lodge. The standalone HTML works offline.
+2. Open **Import** in the header, choose the JSON file, and review the layers. **Export current settings first** makes a backup before you switch designs.
+3. Choose **Load settings**. Adjust the design and export another settings file to send it back.
+
+The file includes both sphere configurations, the active sphere style, both frames, materials, bridges, pixel placement settings, wiring, all three lighting effects, visibility, lights, grid and playback controls. LED Lodge regenerates the geometry and wiring. The camera and temporary inspection views reset on load. Saved designs and preset libraries stay local. For image effects, share the image separately and reopen it on the appropriate layer.
+
+Use **Sphere layout** for calculated coordinates and wiring data. Use the import button beside **Save preset** for WLED preset files.
+
 ## Botanical sphere
 
 Open **Sphere → Botanical** and select **Isolate** to work on the diffuser alone. Switch to **Fibonacci** for the original exposed beads. The two configurations keep their own diameter, LED count and wiring order. Both use the Sphere WLED channel.

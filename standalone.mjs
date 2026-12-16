@@ -49,6 +49,7 @@ const notices = [
     "react-dom",
     "three",
     "lucide-react",
+    "zod",
     "@fontsource-variable/inter",
     "@fontsource/ibm-plex-mono",
   ].map((name) => "node_modules/" + name + "/LICENSE"),

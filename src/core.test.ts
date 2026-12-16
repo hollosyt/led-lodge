@@ -941,3 +941,72 @@ test("Solid ends grow inward while leaving a perforated center", () => {
       .length;
   assert.ok(latticeBand(fuller) > latticeBand(open));
 });
+
+import { initialProject, parseProject, serializeProject } from "./project.ts";
+
+test("Project settings round-trip both cores, all three effects, wiring and display options", () => {
+  const project = structuredClone(initialProject);
+  project.sphere.type = "fibonacci";
+  project.sphere.botanical.bloom.shape = forms.Agave;
+  project.sphere.botanical.bloom.finish.texture = "Frost";
+  project.sphere.fibonacci.mode = "spacing";
+  project.sphere.fibonacci.spacing = 31.592;
+  project.shell.shape.drop = 155;
+  project.shell.finish.mode = "spacing";
+  project.shell.finish.lead = 103.25;
+  project.lattice.finish.ribTies = true;
+  project.lattice.bridges.pattern = "Diamond";
+  project.lattice.bridges.blend = 18.75;
+  project.sphere.lighting = {
+    ...settingsFor(122, DEFAULT_EFFECT),
+    name: "Happy holidays ❄️",
+  };
+  project.lattice.lighting = {
+    ...settingsFor(77, DEFAULT_EFFECT),
+    sourceFx: 8,
+  };
+  project.shell.lighting.reverse = true;
+  project.view.lights = false;
+  project.view.solo = "shell";
+  const serialized = serializeProject(project);
+  assert.ok(serialized.length < 10000);
+  const parsed = parseProject(JSON.parse(serialized));
+  assert.deepEqual(parsed, project);
+  assert.deepEqual(parseProject(JSON.parse(serializeProject(parsed))), project);
+});
+
+test("Settings support all catalog effects and built-in shapes", () => {
+  const file = JSON.parse(serializeProject(initialProject));
+  for (const [i, effect] of EFFECTS.entries()) {
+    file.shell.lighting = settingsFor(effect.id, DEFAULT_EFFECT);
+    file.lattice.bridges.pattern = bridgePatterns[i % bridgePatterns.length];
+    file.lattice.shape.pattern = patterns[i % patterns.length];
+    const shapes = Object.values(forms);
+    file.sphere.botanical.bloom.shape = shapes[i % shapes.length];
+    assert.deepEqual(parseProject(file).shell.lighting, file.shell.lighting);
+  }
+});
+
+test("Settings reject unrelated, incompatible or unsafe values before loading", () => {
+  const file = JSON.parse(serializeProject(initialProject));
+  assert.throws(
+    () => parseProject({ 1: toWledPreset("Test", DEFAULT_EFFECT, 20) }),
+    /project settings/,
+  );
+  assert.throws(() => parseProject({ ...file, version: 999 }), /version/);
+  assert.throws(() => parseProject({ ...file, sphere: null }), /sphere/);
+  file.shell.shape.density = 100000;
+  assert.throws(() => parseProject(file), /shell.shape.density/);
+  file.shell.shape.density = 2;
+  file.lattice.bridges.rows = 3.25;
+  assert.throws(() => parseProject(file), /lattice.bridges.rows/);
+  file.lattice.bridges.rows = 3;
+  file.sphere.lighting.fx = -1;
+  assert.throws(() => parseProject(file), /sphere.lighting.fx/);
+  file.sphere.lighting.fx = 8;
+  file.shell.lighting.colors[1][2] = 256;
+  assert.throws(() => parseProject(file), /shell.lighting.colors/);
+  file.shell.lighting.colors[1][2] = 255;
+  file.sphere.fibonacci.count = 12;
+  assert.throws(() => parseProject(file), /wire reach/);
+});
